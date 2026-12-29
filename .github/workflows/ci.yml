@@ -20,6 +20,25 @@ jobs:
         run: dotnet restore .\HAL9000.PEB.sln --locked-mode -r win-x64
       - name: Build Release
         run: dotnet build .\HAL9000.PEB.sln -c Release --no-restore
+      - name: Verify the Microsoft test host before certificate store snapshots
+        shell: pwsh
+        run: |
+          # On a clean runner Windows may cache a Microsoft intermediate on first use.
+          # Complete that lookup before the tests inventory stores. No PEB CA is imported.
+          $hostPath = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
+          $signature = Get-AuthenticodeSignature -LiteralPath $hostPath
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') {
+            throw 'The Microsoft .NET host could not be authenticated.'
+          }
+          $chain = [System.Security.Cryptography.X509Certificates.X509Chain]::new()
+          try {
+            $chain.ChainPolicy.RevocationMode = 'Online'
+            $chain.ChainPolicy.RevocationFlag = 'ExcludeRoot'
+            if (!$chain.Build($signature.SignerCertificate)) { throw 'Microsoft signer chain check failed.' }
+            $chain.ChainElements | ForEach-Object { $_.Certificate.Subject }
+          } finally {
+            $chain.Dispose()
+          }
       - name: Test Release
         run: dotnet test .\HAL9000.PEB.sln -c Release --no-build
       - name: PowerShell parse

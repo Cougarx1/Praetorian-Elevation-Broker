@@ -21,6 +21,8 @@ dotnet test .\HAL9000.PEB.sln -c Release --no-build
 
 Some tests require an interactive Windows desktop, access to certificate status services or elevated service-control permissions. Check test output for skips. Compiling the solution produces development output. The production signing identity and the private release process are not included. A development build cannot replace the authenticated publisher or serve as an upgrade to a signed installation.
 
+On a new Windows test machine, the first check of the signed Microsoft .NET host can cause Windows to cache a public intermediate certificate. The [CI workflow](.github/workflows/ci.yml) verifies that host and its chain before the tests take certificate store snapshots. The tests still compare the full inventories before and after their operations. This preparation imports no PEB certificate and is only for development tests.
+
 ## Project layout
 
 - `src/Praetorian.Peb.Setup` contains the interactive Windows setup and trust checks.
