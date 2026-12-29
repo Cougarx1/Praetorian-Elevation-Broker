@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\branding\PEB.ico</ApplicationIcon>
+    <AssemblyTitle>Praetorian PEB Installer</AssemblyTitle>
+    <Description>Praetorian PEB Installer</Description>
+    <!-- net10.0-windows: service registration, ACLs, and event-log source creation are
+         Windows-only surfaces. This tool itself never runs as a service — it is the one
+         elevation-requiring step an administrator runs by hand (design §13). -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hal9000.Peb.Installer</RootNamespace>
+    <AssemblyName>Hal9000.Peb.Installer</AssemblyName>
+    <DefineConstants>$(DefineConstants);PEB_INSTALLER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.0" />
+    <!-- Phase 6: preflight validation queries the Service Control Manager before making any
+         changes (fail-closed — see Preflight.cs). -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reuse the runtime model/policy without a dependency on the Core executable. -->
+    <Compile Include="..\Hal9000.Peb.Core\PebConfig.cs" Link="Configuration\PebConfig.cs" />
+    <Compile Include="..\Hal9000.Peb.Core\ProductionConfigValidator.cs" Link="Configuration\ProductionConfigValidator.cs" />
+    <!-- Only for the shared protocol constants (service/pipe/event-log names) — the installer
+         does not link against Core's or Helper's internals, matching least-privilege boundaries. -->
+    <ProjectReference Include="..\Hal9000.Peb.Authenticode\Hal9000.Peb.Authenticode.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PebEmbeddedReleaseManifest)' != ''">
+    <EmbeddedResource Include="$(PebEmbeddedReleaseManifest)"
+                      LogicalName="Hal9000.Peb.ReleaseManifest.json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PebPinnedRootCertificate)' != '' and '$(PebPinnedIssuerCertificate)' != ''">
+    <EmbeddedResource Include="$(PebPinnedRootCertificate)" LogicalName="PEB.Trust.Root.cer" />
+    <EmbeddedResource Include="$(PebPinnedIssuerCertificate)" LogicalName="PEB.Trust.Issuer.cer" />
+  </ItemGroup>
+  <Target Name="RequirePinnedPublicHierarchy" BeforeTargets="Publish" Condition="'$(PebProductionInstallerBuild)' == 'true'">
+    <Error Condition="'$(PebPinnedRootCertificate)' == '' or '$(PebPinnedIssuerCertificate)' == ''" Text="Production Installer requires the exact public hierarchy as embedded verification material." />
+  </Target>
+
+  <Target Name="RequireEmbeddedProductionManifest"
+          BeforeTargets="Publish"
+          Condition="'$(PebProductionInstallerBuild)' == 'true' and '$(PebEmbeddedReleaseManifest)' == ''">
+    <Error Text="Production installer publishing requires PebEmbeddedReleaseManifest." />
+  </Target>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Hal9000.Peb.Tests</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Praetorian-PEB-Setup</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

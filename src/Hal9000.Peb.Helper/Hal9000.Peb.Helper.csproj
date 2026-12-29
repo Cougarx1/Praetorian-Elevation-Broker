@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net10.0-windows: WTSQueryUserToken / CreateProcessAsUserW are Windows-only. -->
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hal9000.Peb.Helper</RootNamespace>
+    <AssemblyName>Hal9000.Peb.Helper</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\ProcessIdentityAccess.cs" Link="ProcessIdentityAccess.cs" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Phase 4: same SCM integration as Core — a no-op unless started by the Service Control
+         Manager, so `dotnet run` during development is unaffected. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

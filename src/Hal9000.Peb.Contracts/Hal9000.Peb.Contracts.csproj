@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Portable: the Contracts library carries no Win32/WPF dependency so the
+         AI-client SDK and tests can reference it on any platform. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hal9000.Peb.Contracts</RootNamespace>
+    <AssemblyName>Hal9000.Peb.Contracts</AssemblyName>
+  </PropertyGroup>
+
+</Project>

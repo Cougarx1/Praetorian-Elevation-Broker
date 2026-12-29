@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hal9000.Peb.DemoClient</RootNamespace>
+    <AssemblyName>Hal9000.Peb.DemoClient</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hal9000.Peb.Client\Hal9000.Peb.Client.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

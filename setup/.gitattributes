@@ -1,0 +1,6 @@
+# Keep the original bytes from the signed NuGet packages through export.
+DOTNET-CORE-LICENSE.txt -text whitespace=cr-at-eol
+DOTNET-WINDOWSDESKTOP-LICENSE.txt -text whitespace=cr-at-eol
+# Both vendor notices include a final blank line. Their exact hashes are tested.
+DOTNET-THIRD-PARTY-NOTICES.txt -text whitespace=cr-at-eol,-blank-at-eof
+DOTNET-DEPENDENCY-THIRD-PARTY-NOTICES.txt -text whitespace=cr-at-eol,-blank-at-eof

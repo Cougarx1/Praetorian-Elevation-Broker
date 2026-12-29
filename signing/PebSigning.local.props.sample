@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    Copy this file to "PebSigning.local.props" (same folder) and fill in ONE of the two
+    certificate properties below. PebSigning.local.props is git-ignored — it is where the
+    machine-specific certificate reference lives, never committed.
+
+    This is intentionally certificate-agnostic: point it at the internal Enterprise CA cert
+    today, and repoint it at a different trusted code-signing certificate
+    later by editing only this file. Nothing in Directory.Build.props, Sign-PebBinaries.ps1, or
+    any .csproj needs to change either time.
+  -->
+  <PropertyGroup>
+    <!-- Preferred: exact SHA-1 thumbprint of the cert in the current-user or machine store
+         (Get-ChildItem Cert:\CurrentUser\My | Format-List Thumbprint,Subject). Unambiguous even
+         if multiple certs share a subject name. -->
+    <PebSignCertThumbprint></PebSignCertThumbprint>
+
+    <!-- Alternative to the thumbprint: a subject name signtool can resolve via /n, e.g.
+         "HAL9000 PEB Code Signing". Only used if PebSignCertThumbprint is empty. -->
+    <PebSignCertSubject></PebSignCertSubject>
+
+    <!-- RFC 3161 timestamp authority. Internal CAs often don't run one — DigiCert's public one
+         works regardless of which cert is doing the signing. -->
+    <PebTimestampUrl>http://timestamp.digicert.com</PebTimestampUrl>
+  </PropertyGroup>
+</Project>

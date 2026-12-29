@@ -1,0 +1,24 @@
+{
+  "mode": "production",
+  "auditDirectory": "C:\\ProgramData\\HAL9000PEB\\",
+  "enableEventLog": true,
+  "enableEtw": true,
+  "enableSecretRedaction": true,
+  "defaults": {
+    "timeoutSeconds": 120,
+    "maxOutputBytes": 16777216
+  },
+  "approvalQueue": {
+    "pollIntervalSeconds": 3,
+    "maxWaitMinutes": 15
+  },
+  "rateLimit": {
+    "enabled": true,
+    "perMinutePerClient": 30,
+    "perMinutePerExecutable": 20,
+    "perMinutePerSid": 30,
+    "burstSize": 8,
+    "burstWindowSeconds": 5
+  },
+  "clients": []
+}

@@ -1,0 +1,69 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+
+# Runtime / audit artifacts produced by the Core
+audit.jsonl
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# .NET
+project.lock.json
+project.fragment.lock.json
+*.nupkg
+*.snupkg
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets / local config (never commit signing keys or real client thumbprints)
+*.pfx
+*.snk
+config/clients.json
+appsettings.*.Local.json
+peb-config.json
+
+# Phase 5 (review #11): the real certificate reference (thumbprint/subject) lives only here,
+# never in source control. Copy signing/PebSigning.local.props.sample to get started.
+signing/PebSigning.local.props
+
+# Internal build package — a generated flat-folder bundle (every component published together
+# by package.ps1 at the repo root, so a single-folder publish works with ExeLocator's existing
+# adjacent-to-exe resolution on any machine). Only the wrapper scripts and config template are
+# unique source, so only those are tracked; everything else here is regenerated.
+internal-build/*.exe
+internal-build/*.dll
+internal-build/*.pdb
+internal-build/*.json
+internal-build/*.log
+!internal-build/peb-config.template.json
+internal-build/runtimes/
+internal-build/signing/
+internal-build/docs/
+internal-build/README.md
+internal-build/DEPLOYMENT.md
+internal-build/SECURITY.md
+# WPF satellite-resource culture folders from Hal9000.Peb.ApprovalUi's self-contained publish.
+internal-build/cs/
+internal-build/de/
+internal-build/es/
+internal-build/fr/
+internal-build/it/
+internal-build/ja/
+internal-build/ko/
+internal-build/pl/
+internal-build/pt-BR/
+internal-build/ru/
+internal-build/tr/
+internal-build/zh-Hans/
+internal-build/zh-Hant/

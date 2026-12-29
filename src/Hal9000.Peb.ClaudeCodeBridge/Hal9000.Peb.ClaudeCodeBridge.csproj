@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\branding\PEB.ico</ApplicationIcon>
+    <AssemblyTitle>Praetorian PEB Client Bridge</AssemblyTitle>
+    <Description>Praetorian PEB Client Bridge</Description>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hal9000.Peb.ClaudeCodeBridge</RootNamespace>
+    <AssemblyName>Hal9000.Peb.ClaudeCodeBridge</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hal9000.Peb.Client\Hal9000.Peb.Client.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+  </ItemGroup>
+
+  <!-- Lets Hal9000.Peb.Tests exercise CliOptions.Parse directly (internal, top-level-statement
+       Program.cs). Grants no runtime capability, compile-time only. Mirrors the same pattern
+       already used by Hal9000.Peb.Core. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Hal9000.Peb.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

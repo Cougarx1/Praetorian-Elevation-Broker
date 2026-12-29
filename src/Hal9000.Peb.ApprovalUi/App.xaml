@@ -1,0 +1,6 @@
+<Application x:Class="Hal9000.Peb.ApprovalUi.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnLastWindowClose">
+    <!-- No StartupUri — window is created programmatically in OnStartup. -->
+</Application>

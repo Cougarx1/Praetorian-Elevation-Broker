@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="..\Shared\ProcessIdentityAccess.cs" Link="ProcessIdentityAccess.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hal9000.Peb.Core</RootNamespace>
+    <AssemblyName>Hal9000.Peb.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.0" />
+    <!-- Phase 6: the "status" diagnostics command reads live Windows Service state for
+         HAL9000PEB.Core and HAL9000PEB.Helper (design instruction: report "Core/Helper
+         service status"). -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <!-- Phase 4: lets Core run as a proper SCM-managed Windows Service (installed by
+         Hal9000.Peb.Installer) while remaining a perfectly normal console app when launched
+         interactively for dev/test — AddWindowsService() is a no-op outside the SCM. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hal9000.Peb.Authenticode\Hal9000.Peb.Authenticode.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+  </ItemGroup>
+
+  <!-- Phase 5 (design §14): lets Hal9000.Peb.Tests exercise internal classes
+       (ClientIdentityVerifier, PebAcl, ImageResolvers, etc.) directly instead of only through
+       public surface area or reflection. Grants no runtime capability — compile-time only. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Hal9000.Peb.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

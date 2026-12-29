@@ -1,0 +1,40 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(PebProductionBuild)' == 'true'">true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/PEB/</PathMap>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true' or '$(PebProductionBuild)' == 'true'">true</RestoreLockedMode>
+    <Version>1.2.5</Version>
+    <Authors>Praetorian Systems</Authors>
+    <Company>Praetorian Systems</Company>
+    <Product>Praetorian Elevation Broker</Product>
+    <Copyright>Copyright © 2026 Praetorian Systems</Copyright>
+    <RepositoryUrl>https://github.com/Cougarx1/PEB</RepositoryUrl>
+
+    <!-- Review #11 (comprehensive code signing): Authenticode signatures are applied to
+         the built binaries during packaging/CI, via signing\Sign-PebBinaries.ps1 — not baked
+         into every `dotnet build`. Strong-name signing is optional and off. -->
+    <SignAssembly>false</SignAssembly>
+
+    <!--
+      Certificate-agnostic signing configuration (Phase 5). Set exactly one of
+      PebSignCertThumbprint (preferred — unambiguous) or PebSignCertSubject, either via
+      `-p:PebSignCertThumbprint=...` on the command line or in a git-ignored
+      signing\PebSigning.local.props (copy signing\PebSigning.local.props.sample). Production
+      releases use the approved Praetorian private PKI identity through the governed signer.
+      No private key or credential belongs in this file or the release package.
+    -->
+    <PebSignCertThumbprint Condition="'$(PebSignCertThumbprint)' == ''"></PebSignCertThumbprint>
+    <PebSignCertSubject    Condition="'$(PebSignCertSubject)' == ''"></PebSignCertSubject>
+    <PebTimestampUrl       Condition="'$(PebTimestampUrl)' == ''">http://timestamp.digicert.com</PebTimestampUrl>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)signing\PebSigning.local.props"
+          Condition="'$(PebProductionBuild)' != 'true' and Exists('$(MSBuildThisFileDirectory)signing\PebSigning.local.props')" />
+</Project>

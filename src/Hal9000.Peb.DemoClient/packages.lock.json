@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "hal9000.peb.authenticode": {
+        "type": "Project"
+      },
+      "hal9000.peb.client": {
+        "type": "Project",
+        "dependencies": {
+          "Hal9000.Peb.Authenticode": "[1.2.1, )",
+          "Hal9000.Peb.Contracts": "[1.2.1, )"
+        }
+      },
+      "hal9000.peb.contracts": {
+        "type": "Project"
+      }
+    },
+    "net10.0/win-x64": {}
+  }
+}

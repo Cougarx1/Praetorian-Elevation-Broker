@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\branding\PEB.ico</ApplicationIcon>
+    <AssemblyTitle>Praetorian PEB Setup</AssemblyTitle>
+    <Description>Praetorian PEB Setup</Description>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Praetorian-PEB-Setup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Praetorian.Peb.Setup.Program</StartupObject>
+    <Company>Praetorian Systems</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\PEB-256.png" Link="Branding\PEB-256.png" />
+    <Resource Include="..\..\assets\branding\Praetorian-Systems-Header.png" Link="Branding\%(Filename)%(Extension)" />
+    <ProjectReference Include="..\Hal9000.Peb.Installer\Hal9000.Peb.Installer.csproj" />
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Hal9000.Peb.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup Condition="'$(PebSetupBundle)' != ''">
+    <EmbeddedResource Include="$(PebSetupBundle)" LogicalName="PEB.Setup.Bundle.zip" />
+    <EmbeddedResource Include="$(PebSetupManifest)" LogicalName="PEB.Setup.Manifest.json" />
+  </ItemGroup>
+  <Target Name="RequireSetupResources" BeforeTargets="Publish" Condition="'$(PebProductionSetupBuild)' == 'true'">
+    <Error Condition="'$(PebSetupBundle)' == '' Or '$(PebSetupManifest)' == ''" Text="Setup publishing requires the verified bundle and embedded manifest." />
+  </Target>
+  <Target Name="ExcludeReferencedInstallerHostConfiguration" AfterTargets="ComputeFilesToPublish">
+    <!-- Installer is linked as a library here; its separate executable host configuration
+         is bundled with the production payload, not needed beside the setup host. -->
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.RelativePath)' == 'Hal9000.Peb.Installer.runtimeconfig.json'" />
+    </ItemGroup>
+  </Target>
+</Project>

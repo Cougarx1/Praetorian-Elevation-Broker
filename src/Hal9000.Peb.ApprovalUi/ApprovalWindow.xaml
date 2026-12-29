@@ -1,0 +1,228 @@
+<Window x:Class="Hal9000.Peb.ApprovalUi.ApprovalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Praetorian Elevation Broker — Privileged Execution Request"
+        Icon="pack://application:,,,/Hal9000.Peb.ApprovalUi;component/Branding/PEB-256.png"
+        Width="740" Height="680" SizeToContent="Manual"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        ShowInTaskbar="True"
+        PreviewKeyDown="OnReviewKeyDown"
+        Background="#0F0F1A">
+
+    <Window.Resources>
+        <!-- Label column (left) -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping"      Value="Wrap"/>
+            <Setter Property="Foreground"        Value="#7070A0"/>
+            <Setter Property="FontSize"          Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin"            Value="0,0,0,10"/>
+        </Style>
+        <!-- Value column (right) — proportional font -->
+        <Style x:Key="ValueStyle" TargetType="TextBlock">
+            <Setter Property="Foreground"        Value="#C8C8DD"/>
+            <Setter Property="FontSize"          Value="12"/>
+            <Setter Property="TextWrapping"      Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin"            Value="0,0,0,10"/>
+        </Style>
+        <!-- Value column — monospace (paths, hashes, commands) -->
+        <Style x:Key="MonoStyle" TargetType="TextBlock" BasedOn="{StaticResource ValueStyle}">
+            <Setter Property="FontFamily" Value="Consolas, Courier New"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer x:Name="RequestScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      ScrollChanged="OnReviewScrollChanged" LayoutUpdated="OnReviewLayoutUpdated">
+        <StackPanel x:Name="ReviewContent">
+
+        <Border Background="White" Padding="20,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" MaxWidth="220"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,12,0">
+                <Image Source="pack://application:,,,/Hal9000.Peb.ApprovalUi;component/Branding/Praetorian-Systems-Header.png"
+                       Width="200" Height="56" Stretch="Uniform"
+                       Focusable="False" IsHitTestVisible="False" AutomationProperties.Name="Praetorian Systems"/>
+                </Viewbox>
+                <TextBlock Grid.Column="1" Text="Praetorian Elevation Broker" FontSize="20" FontWeight="SemiBold"
+                           Foreground="#111827" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Orange warning header ─────────────────────────────────────────── -->
+        <Border Background="#B84800" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="⚠" FontSize="24" Foreground="White"
+                           VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="PRIVILEGED EXECUTION REQUEST" TextWrapping="Wrap"
+                               FontSize="13" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Review every field carefully. Approve only what you explicitly authorized." TextWrapping="Wrap"
+                               FontSize="11" Foreground="#FFCC99" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Reason (highlighted band) ────────────────────────────────────── -->
+        <Border Background="#1E1100" BorderBrush="#884400" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="120"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Reason" Style="{StaticResource LabelStyle}"
+                           FontWeight="Bold" Foreground="#DD7733"/>
+                <TextBlock Grid.Column="1" x:Name="ReasonText"
+                           Style="{StaticResource ValueStyle}" Foreground="#FFAA66"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Command descriptor grid ───────────────────────────────────────── -->
+        <Grid Margin="20,14,20,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="120"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Runner"        Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="RunnerText"  Style="{StaticResource ValueStyle}"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Executable"    Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ExeText"     Style="{StaticResource MonoStyle}"/>
+
+            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,0,0,12">
+                <DockPanel Margin="0,0,0,5">
+                    <Button DockPanel.Dock="Right" x:Name="ViewCommand" Click="OnViewCommand"
+                            Content="View Full Command" Padding="9,4" FontSize="12"
+                            ToolTip="Inspect the executable and each argument separately, exactly as requested."/>
+                    <TextBlock x:Name="CommandLabel" VerticalAlignment="Center" FontSize="12"
+                               TextWrapping="Wrap" Foreground="#C8C8DD" Margin="0,0,8,0"/>
+                </DockPanel>
+                <Border BorderBrush="#505065" BorderThickness="1" Background="#080814" Padding="8,6">
+                    <ScrollViewer x:Name="ArgsScroll" MaxHeight="112" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Command arguments"
+                                  PreviewMouseWheel="OnArgumentWheel">
+                        <StackPanel x:Name="CommandContent">
+                            <TextBlock x:Name="ArgsText" Style="{StaticResource MonoStyle}" Margin="0" MinHeight="16"/>
+                            <StackPanel x:Name="FullCommand" Visibility="Collapsed">
+                                <TextBlock Text="Executable" Foreground="#FFAA66"/>
+                                <TextBlock x:Name="FullExecutable" Style="{StaticResource MonoStyle}"/>
+                                <ItemsControl x:Name="FullArguments" AlternationCount="2147483647">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Foreground="#FFAA66" TextWrapping="Wrap">
+                                                    <Run Text="Argument ["/><Run Text="{Binding (ItemsControl.AlternationIndex),
+                                                        RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWay}"/><Run Text="]"/>
+                                                    <Run Text="{Binding Length, Mode=OneWay, StringFormat='  ·  Length {0}'}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding}" Style="{StaticResource MonoStyle}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </StackPanel>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Working dir"   Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="CwdText"     Style="{StaticResource MonoStyle}"/>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Run as"        Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TokenText"   Style="{StaticResource ValueStyle}"/>
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Requested by"  Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ClientText"  Style="{StaticResource ValueStyle}"/>
+
+            <!-- Hash on its own line; long but critical to verify. -->
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Descriptor SHA-256" Style="{StaticResource LabelStyle}"
+                       TextWrapping="Wrap"/>
+            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="HashText"    Style="{StaticResource MonoStyle}"
+                       FontSize="11" Foreground="#8888BB"/>
+
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="Time"          Style="{StaticResource LabelStyle}"/>
+            <TextBlock Grid.Row="7" Grid.Column="1" x:Name="TimeText"    Style="{StaticResource ValueStyle}"/>
+        </Grid>
+
+        <!-- ── Security reminder ─────────────────────────────────────────────── -->
+        <Border Background="#180800" Padding="20,8">
+            <TextBlock Foreground="#FF9966" FontSize="11" TextWrapping="Wrap"
+                       Text="The descriptor hash above commits exactly what will execute. Approve only if you recognize this request and the hash matches your intention. Deny is the safe default."/>
+        </Border>
+
+        </StackPanel>
+        </ScrollViewer>
+        <!-- Decisions stay visible while long request details scroll. -->
+        <Border Grid.Row="1" Background="#080814" Padding="10,5">
+            <StackPanel>
+            <TextBlock Text="Use PgUp/PgDn to review both panes to the end."
+                       Foreground="#C8C8DD" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,3"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="3*" MaxWidth="276"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Enter or Esc denies."
+                           Foreground="#AAAACC" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <UniformGrid Grid.Column="1" Columns="2" Rows="1">
+                    <Button x:Name="ApproveButton"
+                            IsEnabled="False"
+                            Content="Approve"
+                            Click="OnApprove"
+                            Height="36" Margin="0,0,4,0"
+                            Background="#0B3B0B"
+                            BorderBrush="#1A6B1A" BorderThickness="1"
+                            FontSize="13" FontWeight="SemiBold" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Foreground" Value="#80EE80"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button x:Name="DenyButton"
+                            Content="Deny"
+                            Click="OnDeny"
+                            IsDefault="True"
+                            IsCancel="True"
+                            Height="36" Margin="4,0,0,0"
+                            Background="#3B0B0B" Foreground="#EE8080"
+                            BorderBrush="#6B1A1A" BorderThickness="1"
+                            FontSize="13" FontWeight="SemiBold" Cursor="Hand"/>
+                </UniformGrid>
+            </Grid>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

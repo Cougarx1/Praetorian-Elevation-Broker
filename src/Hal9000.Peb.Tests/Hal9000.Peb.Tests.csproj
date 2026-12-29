@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Windows-targeted: exercises real named pipes, ACLs, and Win32 identity checks against
+         Hal9000.Peb.Core, which itself is net10.0-windows. Design §14 test strategy. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hal9000.Peb.Tests</RootNamespace>
+    <AssemblyName>Hal9000.Peb.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" PrivateAssets="all" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <!-- ClientIdentityVerifierTests needs real Skip (not vacuous pass/fail) for the handful of
+         checks that depend on the test process running in the machine's active console session
+         (WTSGetActiveConsoleSessionId) — irrelevant to a headless CI runner but exactly right for
+         verification on the single interactive HAL9000 workstation this broker targets. -->
+    <PackageReference Include="Xunit.SkippableFact" Version="1.4.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\peb-1.2.5-r1-image-inventory.json" LogicalName="PEB.Tests.Frozen125ImageInventory.json" />
+    <Compile Include="..\Hal9000.Peb.ApprovalUi\ApprovalReviewGate.cs" Link="ApprovalReviewGate.cs" />
+    <ProjectReference Include="..\Hal9000.Peb.ApprovalUi\Hal9000.Peb.ApprovalUi.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Hal9000.Peb.Authenticode\Hal9000.Peb.Authenticode.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Contracts\Hal9000.Peb.Contracts.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Core\Hal9000.Peb.Core.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.ClaudeCodeBridge\Hal9000.Peb.ClaudeCodeBridge.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.SecureOperations\Hal9000.Peb.SecureOperations.csproj" />
+    <ProjectReference Include="..\Hal9000.Peb.Installer\Hal9000.Peb.Installer.csproj" />
+    <ProjectReference Include="..\Praetorian.Peb.Setup\Praetorian.Peb.Setup.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\branding\PEB.ico</ApplicationIcon>
+    <AssemblyTitle>Praetorian PEB Approval</AssemblyTitle>
+    <Description>Praetorian PEB Approval</Description>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Hal9000.Peb.ApprovalUi.Program</StartupObject>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Hal9000.Peb.ApprovalUi</RootNamespace>
+    <AssemblyName>Hal9000.Peb.ApprovalUi</AssemblyName>
+    <!--
+      WPF's XAML code-generator emits non-nullable field stubs for x:Name elements
+      before InitializeComponent() runs, which triggers CS8618 in the generated
+      partial class (obj/…g.i.cs). Suppress it for this project only; all hand-
+      written code is still fully nullable-annotated.
+    -->
+    <NoWarn>$(NoWarn);CS8618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\PEB-256.png" Link="Branding\PEB-256.png" />
+    <Resource Include="..\..\assets\branding\Praetorian-Systems-Header.png" Link="Branding\%(Filename)%(Extension)" />
+    <Compile Include="..\Shared\PrivateDesktop.cs" Link="PrivateDesktop.cs" />
+  </ItemGroup>
+</Project>
